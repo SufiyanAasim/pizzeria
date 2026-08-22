@@ -86,8 +86,8 @@ export default function Hero() {
         </p>
         <h1 className="mt-6 font-display text-5xl font-semibold leading-[0.95] tracking-tight text-cream md:text-7xl">
           Pizz<em className="text-tomato-2 not-italic">e</em>ria
-          <span className="mt-4 block font-sans text-sm font-normal uppercase tracking-[0.32em] text-steel">
-            Forno &amp; Tavola
+          <span className="mt-4 block font-sans text-sm font-normal uppercase tracking-[0.25em] text-steel">
+            Karachi&apos;s Artisanal Wood-Fired Kitchen
           </span>
         </h1>
         <p className="mt-6 text-balance text-base leading-relaxed text-cream/80 md:text-lg">

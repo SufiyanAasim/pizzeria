@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Minus, Plus, Trash2 } from "lucide-react";
+import { X, Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/menu-data";
 import { toppingById } from "@/lib/toppings-data";
@@ -22,7 +22,7 @@ export default function CartDrawer({
       {open && (
         <>
           <motion.div
-            className="fixed inset-0 z-[60] bg-black/70"
+            className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-xs"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -33,27 +33,46 @@ export default function CartDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.3, ease: [0.65, 0, 0.35, 1] }}
-            className="fixed right-0 top-0 z-[65] flex h-full w-full max-w-sm flex-col border-l border-line bg-surface"
+            className="fixed right-0 top-0 z-[65] flex h-full w-full max-w-sm flex-col border-l border-line bg-[#1b1611] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-line px-5 py-4">
-              <h2 className="font-display text-lg font-semibold text-cream">
-                Your Order
-              </h2>
+            <div className="flex items-center justify-between border-b border-line bg-surface-2 px-5 py-4">
+              <div className="flex items-center gap-2">
+                <ShoppingBag size={18} className="text-gold" />
+                <h2 className="font-display text-lg font-semibold text-cream">
+                  Your Order
+                </h2>
+              </div>
               <button
                 type="button"
                 aria-label="Close cart"
                 onClick={onClose}
-                className="text-steel hover:text-cream"
+                className="rounded p-1 text-steel transition-colors hover:bg-surface hover:text-cream"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-4">
+            <div className="flex flex-1 flex-col overflow-y-auto px-5 py-6">
               {lines.length === 0 ? (
-                <p className="mt-10 text-center text-sm text-steel">
-                  Nothing on the board yet — add something from the menu.
-                </p>
+                <div className="flex flex-1 flex-col items-center justify-center text-center py-10">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full border border-line bg-surface-2 text-steel">
+                    <ShoppingBag size={28} className="text-gold/80" />
+                  </div>
+                  <h3 className="mt-4 font-display text-lg font-semibold text-cream">
+                    Your tray is empty
+                  </h3>
+                  <p className="mt-2 max-w-[24ch] text-sm text-steel">
+                    Explore our wood-fired pizzas, pastas, and drinks to start building your order.
+                  </p>
+                  <Link
+                    href="/menu"
+                    onClick={onClose}
+                    className="mt-6 inline-flex items-center gap-2 border border-tomato bg-tomato/10 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-tomato-2 transition-all hover:bg-tomato hover:text-[#160a05]"
+                  >
+                    <span>Browse Menu</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
               ) : (
                 <ul className="grid gap-4">
                   {lines.map((line) => (
@@ -77,13 +96,13 @@ export default function CartDrawer({
                           type="button"
                           aria-label={`Remove ${line.name}`}
                           onClick={() => removeLine(line.lineId)}
-                          className="text-steel hover:text-tomato-2"
+                          className="text-steel hover:text-tomato-2 transition-colors"
                         >
                           <Trash2 size={16} />
                         </button>
                       </div>
                       <div className="mt-3 flex items-center justify-between">
-                        <div className="flex items-center gap-3 border border-line px-2 py-1">
+                        <div className="flex items-center gap-3 border border-line bg-surface-2 px-2 py-1">
                           <button
                             type="button"
                             aria-label="Decrease quantity"
@@ -115,7 +134,7 @@ export default function CartDrawer({
             </div>
 
             {lines.length > 0 && (
-              <div className="border-t border-line px-5 py-5">
+              <div className="border-t border-line bg-surface-2 px-5 py-5">
                 <div className="mb-4 flex items-center justify-between font-mono text-sm">
                   <span className="text-steel">Subtotal</span>
                   <span className="font-bold text-cream">

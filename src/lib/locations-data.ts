@@ -4,22 +4,36 @@ export type Location = {
   address: string;
   phone: string;
   hours: string;
+  badge?: string;
+  isComingSoon?: boolean;
 };
 
 export const LOCATIONS: Location[] = [
   {
-    slug: "downtown",
-    name: "Downtown",
-    address: "12 Foundry Row, Downtown",
-    phone: "(555) 010-2200",
-    hours: "Tue–Sun, 5pm till the dough runs out",
+    slug: "model-colony",
+    name: "Model Colony",
+    badge: "Main Branch",
+    address: "Plot 14-A, Main Jinnah Avenue, Model Colony, Karachi",
+    phone: "(021) 3456-7890",
+    hours: "Mon–Sun, 12pm till 2am",
+    isComingSoon: false,
   },
   {
-    slug: "harbor",
-    name: "Harbor District",
-    address: "88 Quayside Lane, Harbor District",
-    phone: "(555) 010-8850",
-    hours: "Wed–Mon, 5pm–11pm",
+    slug: "karsaz",
+    name: "Karsaz",
+    address: "Habib Ibrahim Rehmatullah Road, Karsaz, Karachi",
+    phone: "(021) 3456-7891",
+    hours: "Mon–Sun, 12pm till 2am",
+    isComingSoon: false,
+  },
+  {
+    slug: "stadium-road",
+    name: "Stadium Road",
+    badge: "About to Launch",
+    address: "Opposite National Stadium, Stadium Road, Karachi",
+    phone: "Coming Soon",
+    hours: "Opening Soon — Stay Tuned!",
+    isComingSoon: true,
   },
 ];
 

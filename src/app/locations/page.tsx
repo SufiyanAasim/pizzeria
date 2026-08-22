@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function LocationsPage() {
   return (
     <section className="px-5 py-20 md:px-8 md:py-28">
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-4xl">
         <div className="mb-12 text-center">
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-gold">
             The Finished Result
