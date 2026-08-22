@@ -21,32 +21,36 @@ export default function LocationsList() {
             }`}
           >
             <div>
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="font-display text-xl font-semibold text-cream">
+              {/* Header: Title + Badge with consistent height */}
+              <div className="flex min-h-[32px] items-center justify-between gap-2 border-b border-line/60 pb-3">
+                <h2 className="font-display text-lg font-semibold tracking-tight text-cream whitespace-nowrap">
                   {loc.name}
                 </h2>
-                {loc.badge && (
+                {loc.badge ? (
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[0.65rem] uppercase tracking-wider ${
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[0.62rem] uppercase tracking-wider ${
                       isComingSoon
-                        ? "border border-gold/40 bg-gold/10 text-gold"
+                        ? "border border-gold/40 bg-gold/10 text-gold font-medium"
                         : "border border-tomato/40 bg-tomato/10 text-tomato-2 font-bold"
                     }`}
                   >
                     {isComingSoon && <Sparkles size={10} />}
                     {loc.badge}
                   </span>
+                ) : (
+                  <span className="h-5" aria-hidden />
                 )}
               </div>
 
-              <div className="mt-4 space-y-2 text-sm text-steel">
-                <p className="flex items-start gap-2">
+              {/* Details with locked baselines */}
+              <div className="mt-4 space-y-3 text-sm text-steel">
+                <p className="flex items-start gap-2 min-h-[40px] leading-snug">
                   <MapPin size={16} className="mt-0.5 shrink-0 text-gold" />
                   <span>{loc.address}</span>
                 </p>
                 <p className="flex items-center gap-2">
                   <Phone size={16} className="shrink-0 text-gold" />
-                  <span>{loc.phone}</span>
+                  <span className="font-mono text-xs">{loc.phone}</span>
                 </p>
                 <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.05em] text-cream/90">
                   <Clock size={16} className="shrink-0 text-gold" />
@@ -55,7 +59,8 @@ export default function LocationsList() {
               </div>
             </div>
 
-            <div className="mt-6">
+            {/* Bottom Action Button */}
+            <div className="mt-6 pt-2">
               {isComingSoon ? (
                 <div className="w-full border border-dashed border-gold/40 bg-gold/5 py-2.5 text-center font-mono text-xs font-semibold uppercase tracking-[0.1em] text-gold">
                   Opening Soon

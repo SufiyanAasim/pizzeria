@@ -13,7 +13,7 @@ export const LOCATIONS: Location[] = [
     slug: "model-colony",
     name: "Model Colony",
     badge: "Main Branch",
-    address: "Main Jinnah Avenue, Model Colony, Karachi",
+    address: "Jinnah Avenue, Model Colony, Karachi",
     phone: "(021) 3456-7890",
     hours: "Mon–Sun, 12pm till 2am",
     isComingSoon: false,
