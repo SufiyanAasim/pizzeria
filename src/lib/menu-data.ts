@@ -11,9 +11,9 @@ export type MenuCategory = {
 };
 
 /**
- * Static fallback menu — the site's source of truth when no Turso
+ * Static fallback menu — the site's source of truth when no Firebase
  * database is configured, and the data the seed script writes to
- * Turso when one is.
+ * Firebase Firestore when one is.
  */
 export const MENU: MenuCategory[] = [
   {

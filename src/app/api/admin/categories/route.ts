@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { categories } from "@/db/schema";
 import { isAdminRequest } from "@/lib/admin-auth";
 
 function slugify(name: string): string {
@@ -18,7 +16,7 @@ export async function POST(request: Request) {
   }
   if (!db) {
     return NextResponse.json(
-      { error: "No database configured (TURSO_DATABASE_URL unset)." },
+      { error: "No database configured (Firebase credentials unset)." },
       { status: 503 }
     );
   }
@@ -34,14 +32,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Could not derive a slug from that name." }, { status: 400 });
   }
 
-  const existing = await db.select().from(categories).where(eq(categories.slug, slug));
-  if (existing.length > 0) {
+  const docRef = db.collection("categories").doc(slug);
+  const docSnap = await docRef.get();
+  if (docSnap.exists) {
     return NextResponse.json({ error: "A category with that name already exists." }, { status: 409 });
   }
 
-  const [last] = await db.select().from(categories).orderBy(desc(categories.sortOrder)).limit(1);
-  const sortOrder = (last?.sortOrder ?? -1) + 1;
+  const lastSnapshot = await db.collection("categories").orderBy("sortOrder", "desc").limit(1).get();
+  const lastSortOrder = lastSnapshot.empty ? -1 : (lastSnapshot.docs[0].data().sortOrder ?? -1);
+  const sortOrder = lastSortOrder + 1;
 
-  await db.insert(categories).values({ slug, name, sortOrder });
+  await docRef.set({ slug, name, sortOrder });
   return NextResponse.json({ ok: true, slug }, { status: 201 });
 }

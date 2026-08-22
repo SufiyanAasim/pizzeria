@@ -1,20 +1,33 @@
 import { db } from "@/db/client";
-import { categories, menuItems } from "@/db/schema";
-import { asc } from "drizzle-orm";
 import { MENU, type MenuCategory } from "./menu-data";
+import type { DbCategory, DbMenuItem } from "@/db/types";
 
 /**
- * Reads the menu from Turso when configured, otherwise serves the
+ * Reads the menu from Firebase Firestore when configured, otherwise serves the
  * static fallback so the site never breaks without a database.
  */
 export async function getMenu(): Promise<MenuCategory[]> {
   if (!db) return MENU;
 
   try {
-    const cats = await db.select().from(categories).orderBy(asc(categories.sortOrder));
-    if (cats.length === 0) return MENU;
+    const catsSnapshot = await db.collection("categories").orderBy("sortOrder", "asc").get();
+    if (catsSnapshot.empty) return MENU;
 
-    const items = await db.select().from(menuItems).orderBy(asc(menuItems.sortOrder));
+    const cats: DbCategory[] = catsSnapshot.docs.map((doc) => ({
+      slug: doc.id || doc.data().slug,
+      name: doc.data().name,
+      sortOrder: doc.data().sortOrder ?? 0,
+    }));
+
+    const itemsSnapshot = await db.collection("menu_items").orderBy("sortOrder", "asc").get();
+    const items: DbMenuItem[] = itemsSnapshot.docs.map((doc) => ({
+      id: doc.id,
+      categorySlug: doc.data().categorySlug,
+      name: doc.data().name,
+      description: doc.data().description,
+      priceCents: doc.data().priceCents,
+      sortOrder: doc.data().sortOrder ?? 0,
+    }));
 
     return cats.map((c) => ({
       slug: c.slug,
@@ -27,7 +40,8 @@ export async function getMenu(): Promise<MenuCategory[]> {
           priceCents: i.priceCents,
         })),
     }));
-  } catch {
+  } catch (err) {
+    console.error("Error fetching menu from Firebase Firestore:", err);
     return MENU;
   }
 }

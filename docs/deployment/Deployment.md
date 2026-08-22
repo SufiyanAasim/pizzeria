@@ -10,39 +10,36 @@ for a Next.js App Router project.
    Framework preset is auto-detected as Next.js — no build command
    overrides are needed.
 3. Add environment variables under **Settings → Environment
-   Variables** (optional — omit both to run static-only):
+   Variables** (optional — omit to run static-only):
 
-   | Variable             | Required | Description                     |
-   | --------------------- | -------- | -------------------------------- |
-   | `TURSO_DATABASE_URL`   | No       | Turso database connection URL    |
-   | `TURSO_AUTH_TOKEN`     | No       | Turso auth token                 |
-   | `ADMIN_PASSWORD`       | No       | Enables `/admin` menu editing    |
+   | Variable                | Required | Description                     |
+   | ----------------------- | -------- | -------------------------------- |
+   | `FIREBASE_PROJECT_ID`   | No       | Firebase Project ID              |
+   | `FIREBASE_CLIENT_EMAIL` | No       | Firebase service account email   |
+   | `FIREBASE_PRIVATE_KEY`  | No       | Firebase private key string      |
+   | `ADMIN_PASSWORD`        | No       | Enables `/admin` menu editing    |
 
 4. Deploy. Every push to `main` deploys to production; every other
    branch/PR gets a preview deployment.
 
-## Why not SQLite directly on Vercel
+## Why Firebase Firestore on Vercel
 
 Vercel's serverless functions run on a read-only, ephemeral
 filesystem — a local SQLite file cannot durably persist writes, and
-different invocations may not share the same disk. Turso solves this
-by being SQLite-compatible but network-accessible; see
+different invocations do not share the same disk. Firebase Firestore solves this
+by being a network-accessible cloud database; see
 [Database.md](../architecture/Database.md) for details.
 
 ## Environment parity
 
-| Environment | Menu source                                   |
-| ----------- | ---------------------------------------------- |
-| Local, no `.env.local`     | Static (`src/lib/menu-data.ts`)   |
-| Local, with Turso vars     | Turso                             |
-| Vercel, no env vars set    | Static                            |
-| Vercel, with Turso vars set | Turso                            |
+| Environment                      | Menu source                                   |
+| -------------------------------- | ---------------------------------------------- |
+| Local, no `.env.local`           | Static (`src/lib/menu-data.ts`)                |
+| Local, with Firebase vars        | Firebase Firestore                             |
+| Vercel, no env vars set          | Static                                         |
+| Vercel, with Firebase vars set   | Firebase Firestore                             |
 
 ## Other hosts
 
-Because the app has no server-only APIs beyond the optional Turso
-call, it also builds as a static export if needed
-(`next build && next export`-equivalent via `output: "export"` in
-`next.config.ts`) — useful for static hosts that aren't Vercel. This
-is not enabled by default since Vercel's standard Next.js runtime is
-the primary target.
+Because the app has no server-only APIs beyond the optional Firebase
+Firestore call, it can also be hosted on Docker, Netlify, Render, Railway, or VPS.

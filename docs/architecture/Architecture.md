@@ -16,7 +16,7 @@ every page is public and stateless.
 │       ▼                     │
 │  src/lib/get-menu.ts        │
 │       │                     │
-│       ├── Turso configured? ──yes──▶ src/db (Drizzle + libsql)
+│       ├── Firebase set? ────yes──▶ src/db (Firebase Admin Firestore)
 │       └── no ───────────────────────▶ src/lib/menu-data.ts (static)
 └─────────────────────────────┘
 ```
@@ -34,10 +34,10 @@ client-side, on data already in the page.
 `src/lib/menu-data.ts` is the single source of truth for menu content.
 It is:
 
-- Served directly when no Turso database is configured (the default —
+- Served directly when no Firebase database is configured (the default —
   see [Database.md](Database.md)).
-- Written to Turso by `scripts/seed.ts` when a database **is**
-  configured, after which `getMenu()` reads from Turso instead.
+- Written to Firebase Firestore by `scripts/seed.ts` when a database **is**
+  configured, after which `getMenu()` reads from Firestore instead.
 
 This means the site is fully functional with zero backend
 configuration, and gains a real database only when one is deliberately
@@ -75,7 +75,7 @@ exposes.
 | `src/app`              | Routes (App Router)                        |
 | `src/components`       | Shared UI components                       |
 | `src/lib`               | Static data + data-access helpers          |
-| `src/db`                | Drizzle schema + Turso client              |
+| `src/db`                | Firebase Admin client + types              |
 | `scripts`               | One-off scripts (DB seeding)                |
 | `docs`                  | This documentation                          |
 | `assets`                | Source design assets, not shipped to `public` |

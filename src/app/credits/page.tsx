@@ -10,7 +10,7 @@ const STACK = [
   { name: "Tailwind CSS", role: "Styling and design tokens" },
   { name: "Framer Motion", role: "Section reveals and UI transitions" },
   { name: "GSAP", role: "Hero cursor spotlight and floating-ingredient motion" },
-  { name: "Turso + Drizzle ORM", role: "Optional SQLite-compatible menu database" },
+  { name: "Firebase Firestore", role: "Optional cloud database for live menu management" },
   { name: "Vercel", role: "Hosting and deployment" },
 ];
 

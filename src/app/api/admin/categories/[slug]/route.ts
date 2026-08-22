@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { categories, menuItems } from "@/db/schema";
 import { isAdminRequest } from "@/lib/admin-auth";
 
 export async function DELETE(
@@ -13,13 +11,26 @@ export async function DELETE(
   }
   if (!db) {
     return NextResponse.json(
-      { error: "No database configured (TURSO_DATABASE_URL unset)." },
+      { error: "No database configured (Firebase credentials unset)." },
       { status: 503 }
     );
   }
 
   const { slug } = await params;
-  await db.delete(menuItems).where(eq(menuItems.categorySlug, slug));
-  await db.delete(categories).where(eq(categories.slug, slug));
+
+  // Delete all items belonging to this category
+  const itemsSnapshot = await db
+    .collection("menu_items")
+    .where("categorySlug", "==", slug)
+    .get();
+
+  const batch = db.batch();
+  itemsSnapshot.docs.forEach((doc) => {
+    batch.delete(doc.ref);
+  });
+  batch.delete(db.collection("categories").doc(slug));
+
+  await batch.commit();
+
   return NextResponse.json({ ok: true });
 }

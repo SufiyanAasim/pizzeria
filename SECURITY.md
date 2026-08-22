@@ -48,7 +48,7 @@ role, one password, no user management) and is not intended to scale
 to a team; if that changes, replace `src/lib/admin-auth.ts` with a
 real auth provider rather than extending the shared-password model.
 
-Secrets (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `ADMIN_PASSWORD`)
+Secrets (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `ADMIN_PASSWORD`)
 must never be committed; use `.env.local`, which is git-ignored, or
 your deployment platform's environment variable store. Use a long,
 random `ADMIN_PASSWORD` you don't reuse elsewhere — it is compared in

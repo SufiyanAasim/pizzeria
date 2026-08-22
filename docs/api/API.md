@@ -7,7 +7,7 @@ reservations all run client-side or via `mailto:` (see
 The admin panel (`/admin`, added post-v4.0.0) does have a small,
 **admin-only** API under `/api/admin/*`. Every route requires the
 `pizzeria_admin_session` cookie set by `/api/admin/login`; without it,
-every route below returns `401`. Without `TURSO_DATABASE_URL`
+every route below returns `401`. Without Firebase credentials
 configured, write routes return `503`.
 
 ## `POST /api/admin/login`

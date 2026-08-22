@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { menuItems } from "@/db/schema";
 import { isAdminRequest } from "@/lib/admin-auth";
 
 export async function POST(request: Request) {
@@ -10,7 +8,7 @@ export async function POST(request: Request) {
   }
   if (!db) {
     return NextResponse.json(
-      { error: "No database configured (TURSO_DATABASE_URL unset)." },
+      { error: "No database configured (Firebase credentials unset)." },
       { status: 503 }
     );
   }
@@ -28,18 +26,31 @@ export async function POST(request: Request) {
     );
   }
 
-  const [last] = await db
-    .select()
-    .from(menuItems)
-    .where(eq(menuItems.categorySlug, categorySlug))
-    .orderBy(desc(menuItems.sortOrder))
-    .limit(1);
-  const sortOrder = (last?.sortOrder ?? -1) + 1;
+  // Verify category exists
+  const catDoc = await db.collection("categories").doc(categorySlug).get();
+  if (!catDoc.exists) {
+    return NextResponse.json({ error: "Category does not exist." }, { status: 400 });
+  }
 
-  const [created] = await db
-    .insert(menuItems)
-    .values({ categorySlug, name, description, priceCents: Math.round(priceCents), sortOrder })
-    .returning();
+  const lastSnapshot = await db
+    .collection("menu_items")
+    .where("categorySlug", "==", categorySlug)
+    .orderBy("sortOrder", "desc")
+    .limit(1)
+    .get();
 
-  return NextResponse.json({ ok: true, item: created }, { status: 201 });
+  const lastSortOrder = lastSnapshot.empty ? -1 : (lastSnapshot.docs[0].data().sortOrder ?? -1);
+  const sortOrder = lastSortOrder + 1;
+
+  const itemData = {
+    categorySlug,
+    name,
+    description,
+    priceCents: Math.round(priceCents),
+    sortOrder,
+  };
+
+  const docRef = await db.collection("menu_items").add(itemData);
+
+  return NextResponse.json({ ok: true, item: { id: docRef.id, ...itemData } }, { status: 201 });
 }

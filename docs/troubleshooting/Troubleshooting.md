@@ -20,22 +20,21 @@ node node_modules/vitest/vitest.mjs run
 This is purely a local Windows issue — Vercel builds in a Linux
 container and is unaffected.
 
-## Menu shows static data even though Turso is configured
+## Menu shows static data even though Firebase is configured
 
-- Confirm `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are set in
+- Confirm `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY` (or `FIREBASE_SERVICE_ACCOUNT_KEY`) are set in
   `.env.local` (or your deploy platform's env vars) and that the dev
   server / build was restarted after adding them.
 - Confirm the database has been seeded: `npm run db:seed`.
 - `getMenu()` silently falls back to static data on any query error —
-  check the server logs for the underlying Turso error if the menu
+  check the server logs for the underlying Firebase error if the menu
   looks stale.
 
 ## Order form doesn't send anything
 
 By design — see [API.md](../api/API.md). The Order page opens a
 `mailto:` link with the visitor's default mail client; if no mail
-client is configured on the device, nothing will visibly happen. A
-real backend-driven flow is planned for v2.0.0 (Knead).
+client is configured on the device, nothing will visibly happen.
 
 ## Animations don't play
 

@@ -1,67 +1,72 @@
-import { createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "../src/db/schema";
+import { initializeApp, cert, getApps } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 import { MENU } from "../src/lib/menu-data";
 
 async function main() {
-  const url = process.env.TURSO_DATABASE_URL;
-  if (!url) {
+  const rawServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+  const projectId = process.env.FIREBASE_PROJECT_ID;
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+
+  if (!rawServiceAccount && !(projectId && clientEmail && privateKey) && !projectId) {
     console.error(
-      "TURSO_DATABASE_URL is not set. Copy .env.example to .env.local and fill in your Turso credentials first."
+      "Firebase credentials are not set. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY (or FIREBASE_SERVICE_ACCOUNT_KEY) in .env.local first."
     );
     process.exit(1);
   }
 
-  const client = createClient({
-    url,
-    authToken: process.env.TURSO_AUTH_TOKEN,
-  });
-  const db = drizzle(client, { schema });
+  const app =
+    getApps().length > 0
+      ? getApps()[0]
+      : initializeApp(
+          rawServiceAccount
+            ? { credential: cert(JSON.parse(rawServiceAccount)) }
+            : projectId && clientEmail && privateKey
+            ? { credential: cert({ projectId, clientEmail, privateKey }) }
+            : { projectId }
+        );
 
-  await client.execute(`
-    CREATE TABLE IF NOT EXISTS categories (
-      slug TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      sort_order INTEGER NOT NULL DEFAULT 0
-    );
-  `);
-  await client.execute(`
-    CREATE TABLE IF NOT EXISTS menu_items (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      category_slug TEXT NOT NULL REFERENCES categories(slug),
-      name TEXT NOT NULL,
-      description TEXT NOT NULL,
-      price_cents INTEGER NOT NULL,
-      sort_order INTEGER NOT NULL DEFAULT 0
-    );
-  `);
-  await client.execute(`CREATE INDEX IF NOT EXISTS menu_items_category_idx ON menu_items(category_slug);`);
+  const db = getFirestore(app);
 
-  await client.execute("DELETE FROM menu_items;");
-  await client.execute("DELETE FROM categories;");
+  console.log("Connecting to Firestore and seeding initial menu data...");
 
+  // Delete existing categories
+  const catsSnap = await db.collection("categories").get();
+  const batch1 = db.batch();
+  catsSnap.docs.forEach((doc) => batch1.delete(doc.ref));
+  await batch1.commit();
+
+  // Delete existing items
+  const itemsSnap = await db.collection("menu_items").get();
+  const batch2 = db.batch();
+  itemsSnap.docs.forEach((doc) => batch2.delete(doc.ref));
+  await batch2.commit();
+
+  // Seed categories and items
+  let totalItems = 0;
   for (const [catIndex, category] of MENU.entries()) {
-    await db.insert(schema.categories).values({
+    await db.collection("categories").doc(category.slug).set({
       slug: category.slug,
       name: category.name,
       sortOrder: catIndex,
     });
 
     for (const [itemIndex, item] of category.items.entries()) {
-      await db.insert(schema.menuItems).values({
+      await db.collection("menu_items").add({
         categorySlug: category.slug,
         name: item.name,
         description: item.description,
         priceCents: item.priceCents,
         sortOrder: itemIndex,
       });
+      totalItems++;
     }
   }
 
-  console.log(`Seeded ${MENU.length} categories and ${MENU.reduce((n, c) => n + c.items.length, 0)} menu items.`);
+  console.log(`Successfully seeded ${MENU.length} categories and ${totalItems} menu items to Firebase Firestore!`);
 }
 
 main().catch((err) => {
-  console.error(err);
+  console.error("Seeding error:", err);
   process.exit(1);
 });

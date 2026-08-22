@@ -11,7 +11,7 @@
 A wood-fired kitchen showcase — pizza, pasta, ramen, sides, dessert,
 and drinks — built with Next.js, Tailwind, GSAP, and Framer Motion.
 Ships fully static; gains a live menu database only if you plug in
-Turso.
+Firebase Firestore.
 
 ## Overview
 
@@ -26,7 +26,7 @@ kitchen's full range rather than just pizza.
 - "Metal shutter" scroll reveals between sections (Framer Motion)
 - Category-tabbed menu: Pizza, Pasta, Ramen, Sides, Dessert, Drinks
 - Fully responsive — same codebase serves mobile and desktop
-- Zero-config static menu, with an optional Turso/Drizzle database
+- Zero-config static menu, with an optional Firebase Firestore database
 - Order builder: pizza topping picker, persistent cart, checkout flow
   that sends the order via a pre-filled email — no backend required
 - Table reservation request (`/reserve`) and a full illustrated menu
@@ -34,7 +34,7 @@ kitchen's full range rather than just pizza.
 - Multiple locations (`/locations`) with an active-location-aware
   footer
 - Password-gated admin panel (`/admin`) to add/edit/delete categories
-  and menu items, live against the Turso database
+  and menu items, live against the Firebase Firestore database
 
 ## Screenshots
 
@@ -48,14 +48,14 @@ and [docs/architecture/Database.md](docs/architecture/Database.md).
 
 ## Technology stack
 
-| Layer      | Choice                          |
-| ---------- | -------------------------------- |
-| Framework  | Next.js 16 (App Router)          |
-| Styling    | Tailwind CSS 4                   |
-| Animation  | Framer Motion, GSAP              |
-| Database   | Turso (libSQL) via Drizzle ORM — optional |
-| Testing    | Vitest                           |
-| Hosting    | Vercel                           |
+| Layer      | Choice                                   |
+| ---------- | ---------------------------------------- |
+| Framework  | Next.js 16 (App Router)                  |
+| Styling    | Tailwind CSS 4                           |
+| Animation  | Framer Motion, GSAP                      |
+| Database   | Firebase Firestore (optional)            |
+| Testing    | Vitest                                   |
+| Hosting    | Vercel                                   |
 
 ## Requirements
 
@@ -84,11 +84,12 @@ See [docs/development/Configuration.md](docs/development/Configuration.md).
 
 ## Environment variables
 
-| Variable             | Required | Default | Description                          |
-| --------------------- | -------- | ------- | -------------------------------------- |
-| `TURSO_DATABASE_URL`   | No       | —       | Turso connection URL — omit for static menu |
-| `TURSO_AUTH_TOKEN`     | No       | —       | Turso auth token                       |
-| `ADMIN_PASSWORD`       | No       | —       | Enables `/admin` (menu editing)        |
+| Variable                | Required | Default | Description                                   |
+| ----------------------- | -------- | ------- | --------------------------------------------- |
+| `FIREBASE_PROJECT_ID`   | No       | —       | Firebase Project ID — omit for static menu    |
+| `FIREBASE_CLIENT_EMAIL` | No       | —       | Firebase Service Account client email         |
+| `FIREBASE_PRIVATE_KEY`  | No       | —       | Firebase Service Account private key          |
+| `ADMIN_PASSWORD`        | No       | —       | Enables `/admin` (menu editing)               |
 
 ## Running locally
 
@@ -128,7 +129,7 @@ pizzeria/
 ├── src/
 │   ├── app/           Routes (App Router)
 │   ├── components/    Shared UI
-│   ├── db/            Drizzle schema + Turso client
+│   ├── db/            Firebase Admin client + types
 │   └── lib/           Static menu data + data access
 ├── tests/             Vitest unit tests
 ├── scripts/           DB seed script
@@ -170,9 +171,8 @@ See [ROADMAP.md](ROADMAP.md).
 So the site works with zero setup. See
 [docs/architecture/Database.md](docs/architecture/Database.md).
 
-**Why not plain SQLite on Vercel?**
-Vercel's filesystem is read-only and ephemeral at runtime — see the
-same doc for why Turso is used instead.
+**Why Firebase Firestore?**
+Firestore is cloud-native and serverless, avoiding local disk constraints on Vercel while allowing direct management via the Firebase Console.
 
 ## Troubleshooting
 
@@ -186,7 +186,7 @@ See [docs/troubleshooting/Troubleshooting.md](docs/troubleshooting/Troubleshooti
 
 Built with [Next.js](https://nextjs.org), [Tailwind CSS](https://tailwindcss.com),
 [Framer Motion](https://www.framer.com/motion/), [GSAP](https://gsap.com),
-and [Turso](https://turso.tech). Full credits at `/credits` on the
+and [Firebase](https://firebase.google.com). Full credits at `/credits` on the
 live site, or [src/app/credits/page.tsx](src/app/credits/page.tsx).
 
 ## Support

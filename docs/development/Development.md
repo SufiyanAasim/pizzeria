@@ -4,8 +4,7 @@
 
 - Node.js 20+
 - npm 10+
-- (Optional) [Turso CLI](https://docs.turso.tech/cli/installation) if
-  you want a real database locally.
+- (Optional) Firebase project credentials if you want a live cloud database locally.
 
 ## Setup
 
@@ -38,14 +37,14 @@ container.
 
 ## Scripts
 
-| Command             | What it does                            |
-| -------------------- | ----------------------------------------- |
-| `npm run dev`          | Start the dev server                      |
-| `npm run build`        | Production build                          |
-| `npm run start`        | Serve the production build                |
-| `npm run lint`         | Run ESLint                                |
-| `npm run test`         | Run the test suite (Vitest)               |
-| `npm run db:seed`      | Seed Turso from the static menu           |
+| Command             | What it does                                    |
+| -------------------- | ----------------------------------------------- |
+| `npm run dev`          | Start the dev server                            |
+| `npm run build`        | Production build                                |
+| `npm run start`        | Serve the production build                      |
+| `npm run lint`         | Run ESLint                                      |
+| `npm run test`         | Run the test suite (Vitest)                     |
+| `npm run db:seed`      | Seed Firebase Firestore from the static menu    |
 
 ## Project conventions
 
@@ -55,7 +54,7 @@ container.
   `src/app/globals.css` (`bg`, `surface`, `surface-2`, `line`, `gold`,
   `tomato`, `tomato-2`, `cream`, `steel`) rather than raw hex values.
 - Menu content lives in one place: `src/lib/menu-data.ts`. Edit it
-  there, then re-run `npm run db:seed` if you're using Turso.
+  there, then re-run `npm run db:seed` if you're using Firebase Firestore.
 
 See also: [Configuration.md](Configuration.md),
 [Testing.md](Testing.md), [Troubleshooting.md](../troubleshooting/Troubleshooting.md).

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { asc } from "drizzle-orm";
 import { db } from "@/db/client";
-import { categories, menuItems } from "@/db/schema";
 import AdminDashboard from "@/components/admin/admin-dashboard";
+import type { DbCategory, DbMenuItem } from "@/db/types";
 
 export const metadata: Metadata = {
   title: "Admin — PIZZEria",
@@ -19,10 +18,13 @@ export default async function AdminPage() {
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-steel">
             The site runs fine without one, but editing categories and
-            items requires Turso. Set <code className="text-tomato-2">TURSO_DATABASE_URL</code>{" "}
-            and <code className="text-tomato-2">TURSO_AUTH_TOKEN</code>, then run{" "}
+            items requires Firebase Firestore. Set{" "}
+            <code className="text-tomato-2">FIREBASE_PROJECT_ID</code>,{" "}
+            <code className="text-tomato-2">FIREBASE_CLIENT_EMAIL</code>, and{" "}
+            <code className="text-tomato-2">FIREBASE_PRIVATE_KEY</code> (or{" "}
+            <code className="text-tomato-2">FIREBASE_SERVICE_ACCOUNT_KEY</code>), then run{" "}
             <code className="text-tomato-2">npm run db:seed</code> once to
-            create the tables. See{" "}
+            populate the initial menu. See{" "}
             <code className="text-tomato-2">docs/architecture/Database.md</code>.
           </p>
         </div>
@@ -30,10 +32,25 @@ export default async function AdminPage() {
     );
   }
 
-  const [cats, items] = await Promise.all([
-    db.select().from(categories).orderBy(asc(categories.sortOrder)),
-    db.select().from(menuItems).orderBy(asc(menuItems.sortOrder)),
+  const [catsSnapshot, itemsSnapshot] = await Promise.all([
+    db.collection("categories").orderBy("sortOrder", "asc").get(),
+    db.collection("menu_items").orderBy("sortOrder", "asc").get(),
   ]);
+
+  const categories: DbCategory[] = catsSnapshot.docs.map((doc) => ({
+    slug: doc.id || doc.data().slug,
+    name: doc.data().name,
+    sortOrder: doc.data().sortOrder ?? 0,
+  }));
+
+  const items: DbMenuItem[] = itemsSnapshot.docs.map((doc) => ({
+    id: doc.id,
+    categorySlug: doc.data().categorySlug,
+    name: doc.data().name,
+    description: doc.data().description,
+    priceCents: doc.data().priceCents,
+    sortOrder: doc.data().sortOrder ?? 0,
+  }));
 
   return (
     <section className="px-5 py-16 md:px-8 md:py-20">
@@ -53,9 +70,9 @@ export default async function AdminPage() {
           </p>
         </div>
         <AdminDashboard
-          categories={cats}
+          categories={categories}
           items={items.map((i) => ({
-            id: i.id,
+            id: i.id || "",
             categorySlug: i.categorySlug,
             name: i.name,
             description: i.description,

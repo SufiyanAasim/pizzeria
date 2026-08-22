@@ -6,7 +6,7 @@ import { formatPrice } from "@/lib/menu-data";
 
 type Category = { slug: string; name: string; sortOrder: number };
 type Item = {
-  id: number;
+  id: string;
   categorySlug: string;
   name: string;
   description: string;
@@ -91,7 +91,7 @@ export default function AdminDashboard({
     }
   }
 
-  async function handleUpdateItem(id: number, e: FormEvent<HTMLFormElement>) {
+  async function handleUpdateItem(id: string, e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     const form = new FormData(e.currentTarget);
@@ -110,7 +110,7 @@ export default function AdminDashboard({
     }
   }
 
-  async function handleDeleteItem(id: number) {
+  async function handleDeleteItem(id: string) {
     if (!confirm("Delete this item?")) return;
     setError(null);
     try {
@@ -229,8 +229,8 @@ function ItemRow({
   onDelete,
 }: {
   item: Item;
-  onUpdate: (id: number, e: FormEvent<HTMLFormElement>) => void;
-  onDelete: (id: number) => void;
+  onUpdate: (id: string, e: FormEvent<HTMLFormElement>) => void;
+  onDelete: (id: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
 

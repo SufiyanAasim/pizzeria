@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { menuItems } from "@/db/schema";
 import { isAdminRequest } from "@/lib/admin-auth";
 
 export async function PUT(
@@ -13,14 +11,13 @@ export async function PUT(
   }
   if (!db) {
     return NextResponse.json(
-      { error: "No database configured (TURSO_DATABASE_URL unset)." },
+      { error: "No database configured (Firebase credentials unset)." },
       { status: 503 }
     );
   }
 
   const { id } = await params;
-  const itemId = Number(id);
-  if (!Number.isInteger(itemId)) {
+  if (!id || typeof id !== "string") {
     return NextResponse.json({ error: "Invalid item id." }, { status: 400 });
   }
 
@@ -36,10 +33,17 @@ export async function PUT(
     );
   }
 
-  await db
-    .update(menuItems)
-    .set({ name, description, priceCents: Math.round(priceCents) })
-    .where(eq(menuItems.id, itemId));
+  const docRef = db.collection("menu_items").doc(id);
+  const docSnap = await docRef.get();
+  if (!docSnap.exists) {
+    return NextResponse.json({ error: "Item not found." }, { status: 404 });
+  }
+
+  await docRef.update({
+    name,
+    description,
+    priceCents: Math.round(priceCents),
+  });
 
   return NextResponse.json({ ok: true });
 }
@@ -53,17 +57,16 @@ export async function DELETE(
   }
   if (!db) {
     return NextResponse.json(
-      { error: "No database configured (TURSO_DATABASE_URL unset)." },
+      { error: "No database configured (Firebase credentials unset)." },
       { status: 503 }
     );
   }
 
   const { id } = await params;
-  const itemId = Number(id);
-  if (!Number.isInteger(itemId)) {
+  if (!id || typeof id !== "string") {
     return NextResponse.json({ error: "Invalid item id." }, { status: 400 });
   }
 
-  await db.delete(menuItems).where(eq(menuItems.id, itemId));
+  await db.collection("menu_items").doc(id).delete();
   return NextResponse.json({ ok: true });
 }

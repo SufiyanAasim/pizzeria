@@ -2,11 +2,12 @@
 
 ## Environment variables
 
-| Variable             | Required | Default | Description                                                      |
-| --------------------- | -------- | ------- | ------------------------------------------------------------------ |
-| `TURSO_DATABASE_URL`   | No       | —       | Turso/libSQL connection URL. Omit to use the static menu.          |
-| `TURSO_AUTH_TOKEN`     | No       | —       | Turso auth token, required alongside `TURSO_DATABASE_URL`.         |
-| `ADMIN_PASSWORD`       | No       | —       | Enables `/admin`. Needs `TURSO_DATABASE_URL` set too to be useful. |
+| Variable                | Required | Default | Description                                                        |
+| ----------------------- | -------- | ------- | ------------------------------------------------------------------ |
+| `FIREBASE_PROJECT_ID`   | No       | —       | Firebase project ID. Omit to use the static menu.                  |
+| `FIREBASE_CLIENT_EMAIL` | No       | —       | Firebase service account client email.                             |
+| `FIREBASE_PRIVATE_KEY`  | No       | —       | Firebase service account private key string.                       |
+| `ADMIN_PASSWORD`        | No       | —       | Enables `/admin`. Needs Firebase credentials set too to be useful. |
 
 Copy `.env.example` to `.env.local` and fill in values only if you
 want a live database. `.env.local` is git-ignored.
