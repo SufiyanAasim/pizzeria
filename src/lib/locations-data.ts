@@ -13,7 +13,7 @@ export const LOCATIONS: Location[] = [
     slug: "model-colony",
     name: "Model Colony",
     badge: "Main Branch",
-    address: "Plot 14-A, Main Jinnah Avenue, Model Colony, Karachi",
+    address: "Main Jinnah Avenue, Model Colony, Karachi",
     phone: "(021) 3456-7890",
     hours: "Mon–Sun, 12pm till 2am",
     isComingSoon: false,
@@ -21,9 +21,9 @@ export const LOCATIONS: Location[] = [
   {
     slug: "karsaz",
     name: "Karsaz",
-    address: "Habib Ibrahim Rehmatullah Road, Karsaz, Karachi",
+    address: "NHS Phase 3 Road, Karsaz, Karachi",
     phone: "(021) 3456-7891",
-    hours: "Mon–Sun, 12pm till 2am",
+    hours: "Mon–Sun, 24/7",
     isComingSoon: false,
   },
   {
